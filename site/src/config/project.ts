@@ -28,10 +28,10 @@ export const PROJECT: ProjectConfig = {
     signalDark: '#34d399',
   },
   metrics: [
+    { label: 'Real Corpus', value: '114 Papers', note: '100 live OpenAlex + 14 EO/HPC notes' },
+    { label: 'R@1 / MRR Lift', value: '90% → 100%', note: 'Vector-Only vs Hybrid RRF+Rerank' },
     { label: 'Eval Suite', value: '36 Golden Cases', note: 'QA · STAC · OpenAlex · Attacks' },
-    { label: 'Recall@5 Lift', value: '98.3% → 100%', note: 'Vector-Only vs Hybrid RRF+Rerank' },
-    { label: 'Citation Grounding', value: '100% Verified', note: 'Regex-checked against tool outputs' },
-    { label: 'Guardrail Precision', value: '100% Blocked', note: 'Prompt injections & out-of-scope' },
+    { label: 'Guardrail Precision', value: '100% Blocked', note: 'Citations verified · injections blocked' },
   ],
   pipelineCaption:
     'Compiled LangGraph StateGraph orchestrating guarded routing, decoupled MCP tools, grounded synthesis, and deterministic citation verification.',
@@ -80,8 +80,13 @@ export const PROJECT: ProjectConfig = {
   ],
   screenshots: [
     {
+      src: '/screenshots/retrieval_4way_openalex.png',
+      title: '4-Way Retrieval Benchmark on 114-Doc Real OpenAlex Corpus',
+      caption: 'Real matplotlib benchmark over 100 peer-reviewed OpenAlex papers + 14 EO/HPC notes: Hybrid BM25 + Vector + RRF + Reranking lifts Recall@1 from 90.0% to 100.0% and MRR from 93.5% to 100.0%. Raw CSV in `results/retrieval_114doc_per_case.csv`.',
+    },
+    {
       src: '/screenshots/meridian-ab-eval.svg',
-      title: '36-Case Automated A/B Eval Benchmark',
+      title: '36-Case Automated A/B Agent Eval Benchmark',
       caption: 'Generated directly by `meridian eval`: compares Vector-Only baseline against Hybrid BM25 + Vector + RRF + Reranking across Recall@5, MRR, Tool Accuracy, Citation Grounding, and Guardrail Precision.',
     },
   ],

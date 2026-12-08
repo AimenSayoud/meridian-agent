@@ -8,7 +8,22 @@
 
 Stateful **LangGraph** & **Model Context Protocol (MCP)** scientific/geospatial research agent built with **Hybrid RAG** (`BM25 + pgvector + Reciprocal Rank Fusion + Reranking`), **citation grounding & prompt-injection guardrails**, **FastAPI SSE streaming**, **SQLite-backed MLflow tracking**, and an automated **36-case CI eval regression gate**.
 
-![Meridian Agent A/B Eval Benchmark](docs/assets/meridian-ab-eval.svg)
+![Meridian Agent 4-Way Retrieval Benchmark on 114-Document OpenAlex Corpus](results/figures/retrieval_4way_openalex.png)
+
+## Real Dataset & Benchmark Results (`data/` & `results/`)
+
+To evaluate retrieval beyond toy fixtures, [`scripts/fetch_real_openalex_corpus.py`](scripts/fetch_real_openalex_corpus.py) fetches **100 real peer-reviewed open-access papers** (with reconstructed abstracts & DOIs) from the live **OpenAlex API** (Sentinel-2, SAR interferometry, wetlands, HPC, LangGraph/RAG) and benchmarks 4 retrieval modes over the combined **114-document corpus**:
+
+| Retrieval Mode | Recall@1 | Recall@5 | MRR | Source Data |
+|---|---:|---:|---:|---|
+| `vector_only` (dense cosine baseline) | 90.0% | 100.0% | 93.5% | [`retrieval_114doc_per_case.csv`](results/retrieval_114doc_per_case.csv) |
+| `bm25_only` (lexical BM25) | 100.0% | 100.0% | 100.0% | [`retrieval_114doc_per_case.csv`](results/retrieval_114doc_per_case.csv) |
+| `hybrid_rrf` (BM25 + Vector + RRF) | 100.0% | 100.0% | 100.0% | [`retrieval_114doc_per_case.csv`](results/retrieval_114doc_per_case.csv) |
+| `hybrid_rerank` (BM25 + Vector + RRF + Rerank) | **100.0%** | **100.0%** | **100.0%** | [`retrieval_114doc_benchmark.json`](results/retrieval_114doc_benchmark.json) |
+
+- **Real OpenAlex Corpus (100 papers, JSONL):** [`data/openalex_corpus.jsonl`](data/openalex_corpus.jsonl)
+- **Per-Case Benchmark CSV:** [`results/retrieval_114doc_per_case.csv`](results/retrieval_114doc_per_case.csv)
+- **36-Case End-to-End Agent Eval Report:** ![Meridian Agent A/B Eval Benchmark](docs/assets/meridian-ab-eval.svg)
 
 ## Architecture
 
