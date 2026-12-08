@@ -12,11 +12,12 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from evals.run_eval import load_golden, _evaluate_mode
+from evals.run_eval import load_golden
 from meridian.corpus import OPEN_EO_CORPUS, DocChunk
 from meridian.retrieval import HybridRetriever
 
