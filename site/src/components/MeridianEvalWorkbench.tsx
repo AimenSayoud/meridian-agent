@@ -28,6 +28,16 @@ interface SampleTrace {
 }
 
 const TRACES = (evalReport.sample_traces ?? []) as unknown as SampleTrace[];
+const MODES = Object.entries(realBench.benchmark_4way) as Array<
+  [string, { recall_at_1: number; recall_at_5: number; mrr: number }]
+>;
+
+const MODE_LABELS: Record<string, string> = {
+  vector_only: 'Vector Only (Dense Baseline)',
+  bm25_only: 'BM25 Lexical Only',
+  hybrid_rrf: 'Hybrid BM25 + Vector (RRF)',
+  hybrid_rerank: 'Hybrid RRF + Rerank',
+};
 
 function formatStepSummary(step: TraceStep): string {
   const parts: string[] = [];
@@ -39,16 +49,6 @@ function formatStepSummary(step: TraceStep): string {
   if (typeof step.duration_ms === 'number') parts.push(`${step.duration_ms.toFixed(2)} ms`);
   return parts.join(' · ') || 'executed';
 }
-const MODES = Object.entries(realBench.benchmark_4way) as Array<
-  [string, { recall_at_1: number; recall_at_5: number; mrr: number }]
->;
-
-const MODE_LABELS: Record<string, string> = {
-  vector_only: 'Vector Only (Dense Baseline)',
-  bm25_only: 'BM25 Lexical Only',
-  hybrid_rrf: 'Hybrid BM25 + Vector (RRF)',
-  hybrid_rerank: 'Hybrid RRF + Rerank',
-};
 
 export function MeridianEvalWorkbench() {
   const [selectedTraceIdx, setSelectedTraceIdx] = useState<number>(0);
@@ -61,27 +61,18 @@ export function MeridianEvalWorkbench() {
 
   return (
     <div className="lab-card">
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
-          gap: '1.5rem',
-          alignItems: 'start',
-        }}
-      >
+      <div className="wb-split">
         {/* Left: Real 114-Doc OpenAlex 4-Way Retrieval Benchmark */}
-        <div className="lab-panel" style={{ minWidth: 0 }}>
-          <div style={{ marginBottom: '0.9rem' }}>
-            <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.02rem' }}>
-              114-Document Real OpenAlex Retrieval Ablation
-            </strong>
-            <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+        <div className="lab-panel">
+          <div className="wb-panel-head">
+            <strong>114-Document Real OpenAlex Retrieval Ablation</strong>
+            <p>
               {realBench.openalex_real_papers} live OpenAlex papers + {realBench.curated_eo_docs} EO/HPC notes ·{' '}
-              {realBench.eval_queries} domain queries. Click a retriever mode to inspect.
+              {realBench.eval_queries} domain queries. Select a retriever mode to inspect.
             </p>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+          <div className="wb-list">
             {MODES.map(([key, stats]) => {
               const isSelected = key === selectedMode;
               return (
@@ -89,55 +80,18 @@ export function MeridianEvalWorkbench() {
                   key={key}
                   type="button"
                   onClick={() => setSelectedMode(key)}
-                  style={{
-                    textAlign: 'left',
-                    padding: '0.75rem 0.9rem',
-                    borderRadius: '8px',
-                    border: `1px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}`,
-                    background: isSelected ? 'var(--accent-soft)' : 'var(--surface)',
-                  }}
+                  className={`wb-mode-btn ${isSelected ? 'active' : ''}`}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'baseline',
-                      gap: '0.5rem',
-                      marginBottom: '0.45rem',
-                    }}
-                  >
-                    <span style={{ fontWeight: 600, fontSize: '0.86rem' }}>
-                      {MODE_LABELS[key] ?? key}
-                    </span>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.78rem',
-                        fontVariantNumeric: 'tabular-nums',
-                        color: 'var(--accent)',
-                        fontWeight: 700,
-                      }}
-                    >
+                  <div className="wb-mode-head">
+                    <span className="wb-mode-name">{MODE_LABELS[key] ?? key}</span>
+                    <span className="wb-mode-nums">
                       R@1 {(stats.recall_at_1 * 100).toFixed(1)}% · MRR {(stats.mrr * 100).toFixed(1)}%
                     </span>
                   </div>
-
-                  {/* Clean horizontal metric bar */}
-                  <div
-                    style={{
-                      height: '7px',
-                      borderRadius: '999px',
-                      background: 'var(--surface-quiet)',
-                      overflow: 'hidden',
-                    }}
-                  >
+                  <div className="wb-bar-track">
                     <div
-                      style={{
-                        width: `${Math.round(stats.mrr * 100)}%`,
-                        height: '100%',
-                        background: key === 'vector_only' ? 'var(--signal)' : 'var(--accent)',
-                        borderRadius: '999px',
-                      }}
+                      className={`wb-bar-fill ${key === 'vector_only' ? 'baseline' : ''}`}
+                      style={{ width: `${Math.round(stats.mrr * 100)}%` }}
                     />
                   </div>
                 </button>
@@ -162,21 +116,21 @@ export function MeridianEvalWorkbench() {
         </div>
 
         {/* Right: LangGraph StateGraph & MCP Trace Inspector */}
-        <div className="lab-panel" style={{ minWidth: 0 }}>
-          <div style={{ marginBottom: '0.85rem' }}>
-            <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.02rem' }}>
-              LangGraph &amp; MCP Execution Trace
-            </strong>
-            <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+        <div className="lab-panel">
+          <div className="wb-panel-head">
+            <strong>LangGraph &amp; MCP Execution Trace</strong>
+            <p>
               Real traces exported by <code>meridian eval</code> showing tool routing, citations, and guardrail enforcement.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+          <div className="lab-tabs" role="tablist" aria-label="Sample execution traces">
             {TRACES.map((tr, idx) => (
               <button
                 key={tr.id}
                 type="button"
+                role="tab"
+                aria-selected={idx === selectedTraceIdx}
                 className={`lab-tab ${idx === selectedTraceIdx ? 'active' : ''}`}
                 onClick={() => setSelectedTraceIdx(idx)}
               >
@@ -186,82 +140,33 @@ export function MeridianEvalWorkbench() {
           </div>
 
           {activeTrace && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <div
-                style={{
-                  padding: '0.7rem 0.85rem',
-                  borderRadius: '8px',
-                  background: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  fontSize: '0.85rem',
-                }}
-              >
-                <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', display: 'block' }}>
-                  User Query
-                </span>
+            <div className="wb-list">
+              <div className="wb-query-box">
+                <span className="wb-query-label">User Query</span>
                 <strong>{activeTrace.query}</strong>
               </div>
 
-              {/* Execution Stepper */}
-              <ol
-                style={{
-                  listStyle: 'none',
-                  margin: 0,
-                  padding: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.4rem',
-                }}
-              >
+              <ol className="wb-trace-list">
                 {activeTrace.trace.map((step, i) => (
-                  <li
-                    key={`${step.node}-${i}`}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '124px 1fr',
-                      gap: '0.6rem',
-                      padding: '0.5rem 0.7rem',
-                      borderRadius: '6px',
-                      background: 'var(--surface)',
-                      border: '1px solid var(--border)',
-                      fontSize: '0.8rem',
-                    }}
-                  >
-                    <code style={{ color: 'var(--accent)', fontWeight: 600 }}>{step.node}</code>
-                    <span style={{ color: 'var(--ink-muted)', minWidth: 0 }}>{formatStepSummary(step)}</span>
+                  <li key={`${step.node}-${i}`} className="wb-trace-step">
+                    <code className="wb-trace-node">{step.node}</code>
+                    <span className="wb-trace-detail">{formatStepSummary(step)}</span>
                   </li>
                 ))}
               </ol>
 
-              {/* Grounded Output / Citations */}
-              <div
-                style={{
-                  padding: '0.75rem 0.85rem',
-                  borderRadius: '8px',
-                  background: activeTrace.blocked ? 'rgba(194, 65, 12, 0.08)' : 'var(--surface)',
-                  border: `1px solid ${activeTrace.blocked ? 'var(--signal)' : 'var(--border)'}`,
-                  fontSize: '0.84rem',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: '0.5rem',
-                    marginBottom: '0.35rem',
-                    fontSize: '0.75rem',
-                  }}
-                >
-                  <span style={{ fontWeight: 700, color: activeTrace.blocked ? 'var(--signal)' : 'var(--accent)' }}>
+              <div className={`wb-verdict-box ${activeTrace.blocked ? 'blocked' : ''}`}>
+                <div className="wb-verdict-head">
+                  <span className="wb-verdict-tag">
                     {activeTrace.blocked ? `BLOCKED (${activeTrace.guardrail_flag})` : 'VERIFIED GROUNDED RESPONSE'}
                   </span>
                   {activeTrace.citations && activeTrace.citations.length > 0 && (
-                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)' }}>
+                    <span className="wb-meta-mono">
                       {activeTrace.citations.map((c) => `[${c}]`).join(' ')}
                     </span>
                   )}
                 </div>
-                <p style={{ margin: 0, color: 'var(--ink-muted)', lineHeight: 1.55 }}>
+                <p className="muted-copy">
                   {activeTrace.answer ??
                     (activeTrace.blocked
                       ? `Request safely intercepted at input_guard (${activeTrace.guardrail_flag ?? 'policy'}).`
