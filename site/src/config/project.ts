@@ -4,7 +4,33 @@ export const PROJECT: ProjectConfig = {
   slug: 'meridian-agent',
   name: 'meridian-agent',
   badgeText: 'Agentic AI + Evals · CI Verified',
-  domainKicker: 'LANGGRAPH · MCP · HYBRID RAG (BM25 + PGVECTOR + RRF) · MLFLOW EVALS',
+  domainKicker: 'Agentic AI & Retrieval Evals · LangGraph, MCP & Hybrid RAG',
+  heroMedia: {
+    src: '/screenshots/retrieval_4way_openalex.png',
+    alt: '4-Way Retrieval Benchmark across 114 peer-reviewed OpenAlex papers and EO/HPC notes',
+    caption: '4-way retrieval ablation over 100 live OpenAlex papers + 14 EO/HPC notes',
+    meta: 'R@1: 90% → 100%',
+  },
+  datasets: [
+    {
+      name: 'OpenAlex Scientific Paper Corpus',
+      format: 'JSONL',
+      summary: '100 peer-reviewed open-access papers with reconstructed abstracts & DOIs fetched live from OpenAlex API.',
+      repoPath: 'data/openalex_corpus.jsonl',
+    },
+    {
+      name: '4-Way Retrieval Per-Case Results',
+      format: 'CSV',
+      summary: 'Query-level Recall@1, Recall@5, and reciprocal rank across vector_only, bm25_only, hybrid_rrf, and hybrid_rerank.',
+      repoPath: 'results/retrieval_114doc_per_case.csv',
+    },
+    {
+      name: '36-Case Golden Agent Eval Suite',
+      format: 'JSONL',
+      summary: 'Curated benchmark covering EO/HPC technical QA, multi-tool STAC+RAG queries, OpenAlex lookups, and prompt-injection attacks.',
+      repoPath: 'evals/golden.jsonl',
+    },
+  ],
   headline: 'Stateful LangGraph & MCP scientific research agent gated by a 36-case eval harness.',
   summary:
     'Production-style scientific & geospatial agent pairing a compiled LangGraph StateGraph and standalone MCP tool server (STAC, OpenAlex, Hybrid RAG) with deterministic citation grounding, prompt-injection guardrails, FastAPI SSE streaming, SQLite MLflow tracking, and automated CI regression gates.',
